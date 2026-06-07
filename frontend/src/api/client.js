@@ -10,6 +10,11 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
+// The AI assistant calls a (possibly local) LLM, which can be slow — local
+// CPU inference via Ollama, plus first-request model load, easily exceeds the
+// default 30s. Give chat requests a much longer ceiling.
+const CHAT_TIMEOUT_MS = 180000
+
 /**
  * Translate any error (network, timeout, or the backend's JSON error envelope)
  * into a single human-friendly message. The backend returns errors shaped as:
@@ -73,6 +78,7 @@ export async function askAssistant(payload, options = {}) {
   try {
     const { data } = await api.post('/chat/ask', payload, {
       signal: options.signal,
+      timeout: CHAT_TIMEOUT_MS,
     })
     return data
   } catch (error) {

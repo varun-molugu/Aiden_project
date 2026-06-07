@@ -7,6 +7,7 @@ the layer that owns prompt construction so providers stay interchangeable.
 from __future__ import annotations
 
 import logging
+import re
 from typing import List, Optional
 
 from app.core.exceptions import ConfigurationError
@@ -17,11 +18,58 @@ from app.models.chat import (
     SummarizeRequest,
     SummarizeResponse,
 )
-from app.models.news import Article
+from app.models.news import Article, NewsCategory
 from app.services.llm import LLMClient
 from app.services.news_service import NewsService
 
 logger = logging.getLogger(__name__)
+
+# Keywords that map a free-text question to a NewsAPI category. NewsAPI's
+# category top-headlines endpoint returns reliably on-topic articles, whereas a
+# free-text /everything search on a vague phrase like "science news" returns
+# loosely-matched noise. So when a question clearly names a category, we ground
+# the answer in that category's headlines instead of searching. Ordered most- to
+# least-specific; the first category with a keyword hit wins.
+_CATEGORY_KEYWORDS: list[tuple[NewsCategory, tuple[str, ...]]] = [
+    (NewsCategory.SPORTS, (
+        "sport", "sports", "cricket", "football", "soccer", "nba", "nfl",
+        "basketball", "baseball", "tennis", "olympic", "fifa", "ipl", "hockey",
+    )),
+    (NewsCategory.TECHNOLOGY, (
+        "tech", "technology", "ai", "artificial intelligence", "software",
+        "gadget", "smartphone", "iphone", "android", "startup", "app",
+    )),
+    (NewsCategory.SCIENCE, (
+        "science", "scientific", "space", "nasa", "physics", "biology",
+        "chemistry", "astronomy", "research", "climate", "rocket",
+    )),
+    (NewsCategory.HEALTH, (
+        "health", "medical", "medicine", "disease", "covid", "vaccine",
+        "hospital", "wellness", "mental health", "fitness",
+    )),
+    (NewsCategory.BUSINESS, (
+        "business", "economy", "economic", "market", "stock", "finance",
+        "financial", "trade", "inflation", "earnings",
+    )),
+    (NewsCategory.ENTERTAINMENT, (
+        "entertainment", "movie", "film", "celebrity", "music", "hollywood",
+        "bollywood", "tv show", "actor", "singer", "concert",
+    )),
+    (NewsCategory.GENERAL, (
+        "politics", "political", "election", "world news", "general", "weather",
+    )),
+]
+
+
+def _detect_category(text: str) -> Optional[NewsCategory]:
+    """Return the category a question is about, or None if unclear."""
+    lowered = text.lower()
+    for category, keywords in _CATEGORY_KEYWORDS:
+        for kw in keywords:
+            # Word-boundary match so "ai" doesn't fire inside "said", etc.
+            if re.search(rf"\b{re.escape(kw)}\b", lowered):
+                return category
+    return None
 
 _SYSTEM_PROMPT = (
     "You are the news assistant for an AI-powered newspaper. You are given a set "
@@ -134,25 +182,48 @@ class AIService:
     async def _gather_context(self, request: ChatRequest) -> List[Article]:
         """Fetch articles to ground the answer.
 
-        Relevance order:
-        1. An explicit ``query`` topic, if supplied.
-        2. Otherwise the reader's own ``question`` text, so the context matches
-           what they actually asked (not just the category they're browsing).
-        3. If a search yields nothing, fall back to the category's top headlines.
+        Category headlines are far more reliable than a free-text search on a
+        vague phrase (e.g. "science news" returns noise via /everything but real
+        science via the category endpoint), so we prefer categories and fall back
+        to search only for specific topics with no obvious category.
+
+        Order:
+        1. Explicit ``query`` topic field, if supplied -> search.
+        2. A category named in the question (e.g. "sports news") -> that
+           category's top headlines. This overrides a mismatched active tab.
+        3. The category the reader is browsing -> its top headlines.
+        4. The question text itself -> search (for specific, non-category topics).
         """
-        search_term = request.query or request.question
-        articles: List[Article] = []
+        # 1. An explicit topic filter the caller passed wins outright.
+        if request.query:
+            articles = await self._safe_search(request.query)
+            if articles:
+                return articles
 
-        if search_term:
-            try:
-                articles = await self._news.search_articles(search_term, limit=5)
-            except Exception as exc:  # a failed search shouldn't kill the answer
-                logger.warning("Context search failed for %r: %s", search_term, exc)
+        # 2. Did the question itself name a category? Trust that over the tab.
+        detected = _detect_category(request.question)
+        if detected:
+            articles = await self._news.get_top_headlines(detected, limit=5)
+            if articles:
+                logger.debug("Grounding on detected category %s", detected.value)
+                return articles
 
-        if not articles and request.category:
+        # 3. Otherwise ground on the category the reader is browsing.
+        if request.category:
             articles = await self._news.get_top_headlines(request.category, limit=5)
+            if articles:
+                return articles
 
-        return articles
+        # 4. Last resort: a free-text search of the question.
+        return await self._safe_search(request.question)
+
+    async def _safe_search(self, term: str) -> List[Article]:
+        """Search articles, swallowing failures so they don't kill the answer."""
+        try:
+            return await self._news.search_articles(term, limit=5)
+        except Exception as exc:  # a failed search shouldn't break the chat
+            logger.warning("Context search failed for %r: %s", term, exc)
+            return []
 
     @staticmethod
     def _format_context(articles: List[Article]) -> str:
