@@ -1,0 +1,134 @@
+/* ============================================================
+   Design tokens + theming
+   Light is the default; [data-theme="dark"] overrides the tokens.
+   ============================================================ */
+:root {
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --accent: #c8102e;
+  --accent-hover: #a50d25;
+  --accent-soft: rgba(200, 16, 46, 0.1);
+
+  --bg: #f4f1ea;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #faf8f3;
+  --header-bg: rgba(255, 255, 255, 0.85);
+
+  --text: #1a1a1a;
+  --text-muted: #5c5c5c;
+  --text-faint: #8a8a8a;
+
+  --border: #e3ddd0;
+  --border-strong: #1a1a1a;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.18);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --maxw: 1200px;
+  --header-h: 124px;
+}
+
+[data-theme='dark'] {
+  --accent: #ff5c73;
+  --accent-hover: #ff7587;
+  --accent-soft: rgba(255, 92, 115, 0.16);
+
+  --bg: #121316;
+  --bg-elevated: #1b1d22;
+  --surface: #1b1d22;
+  --surface-2: #22252b;
+  --header-bg: rgba(20, 21, 25, 0.85);
+
+  --text: #f0f0f2;
+  --text-muted: #adb1ba;
+  --text-faint: #7d828c;
+
+  --border: #2c2f36;
+  --border-strong: #f0f0f2;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ============================================================
+   Reset + base
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+ul {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 0 16px;
+  }
+}
+
+/* Shared visually-hidden utility for accessibility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

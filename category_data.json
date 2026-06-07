@@ -1,0 +1,36 @@
+{
+  "category": "science",
+  "count": 3,
+  "articles": [
+    {
+      "title": "'The Heaven Sword' crowned as East Asia's tallest tree after a nearly decade-long search - Phys.org",
+      "description": "Taiwan, historically known as Formosa, holds a secret deep within its rugged interior: it is one of the rare locations on Earth capable of supporting \"giant\" trees—specimens that tower over 80 meters in height. Since 2014, a dedicated group, the \"Taiwan tree …",
+      "content": "Taiwan, historically known as Formosa, holds a secret deep within its rugged interior: it is one of the rare locations on Earth capable of supporting \"giant\" treesspecimens that tower over 80 meters … [+7494 chars]",
+      "url": "https://phys.org/news/2026-06-heaven-sword-crowned-east-asia.html",
+      "urlToImage": "https://scx2.b-cdn.net/gfx/news/hires/2026/this-is-how-we-found-t.jpg",
+      "source": "Phys.Org",
+      "author": null,
+      "publishedAt": "2026-06-05T04:00:01Z"
+    },
+    {
+      "title": "Utah could receive another northern lights show from latest geomagnetic storm - KSL News",
+      "description": "Utah and other parts of the West could see another heavenly show Thursday and Friday nights.",
+      "content": "SALT LAKE CITY Utah and other parts of the West could see another heavenly show Thursday and Friday nights.\r\nThe National Weather Service's Space Weather Prediction Center issued a watch for a G3 (st… [+1468 chars]",
+      "url": "https://www.ksl.com/article/51507059/utah-could-receive-another-northern-lights-show-from-latest-geomagnetic-storm",
+      "urlToImage": "https://img.ksl.com/slc/3118/311829/31182952.jpeg?filter=kslv2/responsive_story_lg",
+      "source": "KSL.com",
+      "author": "Carter Williams, KSL",
+      "publishedAt": "2026-06-05T00:05:01Z"
+    },
+    {
+      "title": "New Velociraptor cousin was a '4-winged' dragon that hunted prey from the trees of ancient China, fossil find hints - Live Science",
+      "description": "A new microraptor from Cretaceous China likely preyed on ancient birds.",
+      "content": null,
+      "url": "https://www.livescience.com/animals/dinosaurs/new-velociraptor-cousin-was-a-4-winged-dragon-that-hunted-prey-from-the-trees-of-ancient-china-fossil-find-hints",
+      "urlToImage": "https://cdn.mos.cms.futurecdn.net/3U4p2JW2FviZ7rXXBmHdpa-1920-80.jpg",
+      "source": "Live Science",
+      "author": "Kenna Hughes-Castleberry",
+      "publishedAt": "2026-06-04T22:38:02Z"
+    }
+  ]
+}

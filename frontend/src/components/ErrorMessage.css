@@ -1,0 +1,48 @@
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 56px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.error-state__icon {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.error-state__title {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.error-state__message {
+  color: var(--text-muted);
+  font-size: 0.98rem;
+  max-width: 40ch;
+}
+
+.error-state__retry {
+  margin-top: 8px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.error-state__retry:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+}
