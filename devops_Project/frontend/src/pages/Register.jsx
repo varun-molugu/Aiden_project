@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { MdBugReport, MdEmail, MdLock, MdPerson } from 'react-icons/md'
+import { MdBugReport, MdEmail, MdLock, MdPerson, MdVisibility, MdVisibilityOff } from 'react-icons/md'
 import { api } from '../services/api'
 import toast from 'react-hot-toast'
 
@@ -10,7 +10,8 @@ const inputCls =
 export default function Register() {
   const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'user' })
-  const [loading, setLoading] = useState(false)
+  const [loading,  setLoading]  = useState(false)
+  const [showPass, setShowPass] = useState(false)
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
@@ -101,7 +102,7 @@ export default function Register() {
               <div className="relative">
                 <MdLock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg" />
                 <input
-                  type="password"
+                  type={showPass ? 'text' : 'password'}
                   value={form.password}
                   onChange={e => set('password', e.target.value)}
                   required
@@ -109,6 +110,13 @@ export default function Register() {
                   className={inputCls}
                   placeholder="Min. 6 characters"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPass(v => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                >
+                  {showPass ? <MdVisibilityOff className="text-lg" /> : <MdVisibility className="text-lg" />}
+                </button>
               </div>
             </div>
 
